@@ -5,8 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Controle de Pedidos - ELOSCIENTIFIC</title>
     <!-- Importando o SDK do Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js">
+
+    // TAB percorre as células editáveis em sequência, sem sair da tabela.
+    document.addEventListener("keydown", function(event) {
+        if (event.key !== "Tab") return;
+        const atual = event.target;
+        if (!atual || !atual.closest("#corpoTabela")) return;
+        const campos = [...document.querySelectorAll("#corpoTabela [contenteditable='true'], #corpoTabela .campo-fornecedor")]
+            .filter(el => !el.disabled && el.offsetParent !== null);
+        const indice = campos.indexOf(atual);
+        if (indice < 0) return;
+        const proximoIndice = event.shiftKey ? indice - 1 : indice + 1;
+        if (proximoIndice >= 0 && proximoIndice < campos.length) {
+            event.preventDefault();
+            campos[proximoIndice].focus();
+            if (campos[proximoIndice].isContentEditable) {
+                const range = document.createRange();
+                range.selectNodeContents(campos[proximoIndice]);
+                range.collapse(false);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+        }
+    });
+</script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js">
+
+    // TAB percorre as células editáveis em sequência, sem sair da tabela.
+    document.addEventListener("keydown", function(event) {
+        if (event.key !== "Tab") return;
+        const atual = event.target;
+        if (!atual || !atual.closest("#corpoTabela")) return;
+        const campos = [...document.querySelectorAll("#corpoTabela [contenteditable='true'], #corpoTabela .campo-fornecedor")]
+            .filter(el => !el.disabled && el.offsetParent !== null);
+        const indice = campos.indexOf(atual);
+        if (indice < 0) return;
+        const proximoIndice = event.shiftKey ? indice - 1 : indice + 1;
+        if (proximoIndice >= 0 && proximoIndice < campos.length) {
+            event.preventDefault();
+            campos[proximoIndice].focus();
+            if (campos[proximoIndice].isContentEditable) {
+                const range = document.createRange();
+                range.selectNodeContents(campos[proximoIndice]);
+                range.collapse(false);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+        }
+    });
+</script>
     <style>
         :root {
             --primary-color: #0f172a;
@@ -276,15 +326,36 @@
             color: #0f172a;
         }
 
+        /* Melhorias de navegação e impressão */
+        .campo-fornecedor { min-width: 150px; width: 100%; padding: 8px; border: 1px dashed var(--editable-border); border-radius: 6px; background: var(--editable-bg); }
+        .pdf-topline { height: 6px; background: linear-gradient(90deg, #0f172a 0%, #2563eb 72%, #0d9488 100%); margin: -30px -30px 24px; }
+        .pdf-section-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; margin: 22px 0 8px; font-weight: 700; }
+        .pdf-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+        .pdf-info-card { border: 1px solid #dbe3ee; border-radius: 7px; padding: 11px 13px; background: #f8fafc; }
+        .pdf-info-card small { display: block; color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+        .pdf-info-card strong { font-size: 13px; color: #0f172a; }
+        .pdf-table { width: 100%; border-collapse: collapse; }
+        .pdf-table th { background: #eaf0f8 !important; color: #0f172a !important; border: 1px solid #cbd5e1; padding: 10px 9px; font-size: 10px; }
+        .pdf-table td { border: 1px solid #dbe3ee; padding: 11px 9px; font-size: 11px; }
+        .pdf-table tbody tr:nth-child(even) { background: #f8fafc; }
+        .pdf-footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1; color: #64748b; font-size: 9px; line-height: 1.5; }
+        @page { size: A4; margin: 14mm 13mm 16mm; }
         @media print {
             body { background: white; padding: 0; color: black; }
             .container > *:not(#aba-enviar-fornecedor):not(#aba-relatorios) { display: none !important; }
             #aba-enviar-fornecedor > *:not(#docSolicitacaoPDF) { display: none !important; }
             #aba-relatorios > *:not(#docRelatorioPDF) { display: none !important; }
+            #aba-enviar-fornecedor, #aba-relatorios { display: block !important; }
             #docSolicitacaoPDF, #docRelatorioPDF { display: block !important; width: 100%; }
             .tabs, .toolbar, .filter-row, .report-box, .actions-cell, .checkbox-cell, #statusNuvem { display: none !important; }
             table, th, td { border: 1px solid #cbd5e1; color: #0f172a; }
-            th { background-color: #f1f5f9 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; }
+            th { background-color: #f1f5f9 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #docSolicitacaoPDF, #docRelatorioPDF { padding: 0 !important; box-shadow: none !important; }
+            #docSolicitacaoPDF table, #docRelatorioPDF table { page-break-inside: auto; }
+            #docSolicitacaoPDF thead, #docRelatorioPDF thead { display: table-header-group; }
+            #docSolicitacaoPDF tr, #docRelatorioPDF tr { page-break-inside: avoid; }
+            #docSolicitacaoPDF .pdf-topline { margin: 0 0 20px; }
+            button { display: none !important; }
         }
     </style>
 </head>
@@ -358,6 +429,9 @@
                         <option value="">-- Escolha um Fornecedor --</option>
                     </select>
                 </div>
+                <div style="align-self: flex-end;">
+                    <button type="button" class="btn-success" onclick="cadastrarFornecedor()">➕ Cadastrar Fornecedor</button>
+                </div>
                 <div style="display: flex; gap: 10px; align-self: flex-end; flex-wrap: wrap;">
                     <button class="btn-success" onclick="copiarTextoEnvio()">📋 Copiar Mensagem</button>
                     <button class="btn-dark" onclick="baixarPDFSolicitacao()">📄 Baixar PDF / Imprimir</button>
@@ -372,38 +446,44 @@
 
         <!-- ESTRUTURA OCULTA PARA COTAÇÃO -->
         <div id="docSolicitacaoPDF">
-            <div style="border-bottom: 2px solid #0f172a; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start;">
+            <div class="pdf-topline"></div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; border-bottom:2px solid #0f172a; padding-bottom:16px;">
                 <div>
-                    <h2 style="margin: 0; color: #0f172a; font-size: 22px;">ELOSCIENTIFIC</h2>
-                    <p style="margin: 4px 0; font-size: 12px; color: #475569;">CNPJ: 44.841.520/0001-00</p>
-                    <p style="margin: 4px 0; font-size: 12px; color: #475569;">Endereço: Rua Guilherme de Carvalho Whitaker, 276 – Jd. Bongiovani – Presidente Prudente/SP</p>
-                    <p style="margin: 4px 0; font-size: 12px; color: #475569;">E-mail para cotação: compras@eloscientific.com.br</p>
+                    <div style="font-size:23px; font-weight:800; letter-spacing:.04em; color:#0f172a;">ELO<span style="color:#2563eb;">SCIENTIFIC</span></div>
+                    <div style="font-size:10px; color:#64748b; margin-top:3px;">SUPRIMENTOS • SETOR DE COMPRAS</div>
+                    <p style="margin:10px 0 3px; font-size:10px; color:#475569;">CNPJ: 44.841.520/0001-00</p>
+                    <p style="margin:3px 0; font-size:10px; color:#475569;">Rua Guilherme de Carvalho Whitaker, 276 – Jd. Bongiovani – Presidente Prudente/SP</p>
+                    <p style="margin:3px 0; font-size:10px; color:#475569;">compras@eloscientific.com.br</p>
                 </div>
-                <div style="text-align: right;">
-                    <h3 style="margin: 0; color: #2563eb; font-size: 18px;">SOLICITAÇÃO DE COMPRA</h3>
-                    <p style="margin: 4px 0; font-size: 12px; color: #475569;" id="pdfDataEmissao"></p>
+                <div style="text-align:right; min-width:190px;">
+                    <div style="font-size:10px; font-weight:700; color:#2563eb; letter-spacing:.12em;">DOCUMENTO DE COMPRAS</div>
+                    <h2 style="margin:7px 0 4px; font-size:20px; color:#0f172a;">SOLICITAÇÃO DE COTAÇÃO</h2>
+                    <p id="pdfDataEmissao" style="margin:0; font-size:11px; color:#64748b;"></p>
                 </div>
             </div>
-
-            <div style="margin-bottom: 20px; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                <strong>Fornecedor Destino:</strong> <span id="pdfNomeFornecedor" style="font-size: 16px; color: #1e293b;"></span>
+            <div class="pdf-section-title">Dados da solicitação</div>
+            <div class="pdf-info-grid">
+                <div class="pdf-info-card"><small>Fornecedor</small><strong id="pdfNomeFornecedor"></strong></div>
+                <div class="pdf-info-card"><small>Empresa solicitante</small><strong>Elo Scientific</strong></div>
             </div>
-
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
-                <thead>
-                    <tr style="background: #0f172a; color: white;">
-                        <th style="padding: 10px; font-size: 12px; text-align: left;">Item / Descrição</th>
-                        <th style="padding: 10px; font-size: 12px; text-align: center; width: 120px;">Qtd Solicitada</th>
-                        <th style="padding: 10px; font-size: 12px; text-align: left; width: 150px;">Solicitante</th>
-                    </tr>
-                </thead>
+            <div class="pdf-section-title">Itens solicitados</div>
+            <table class="pdf-table">
+                <thead><tr>
+                    <th style="text-align:left;">Item / Descrição</th>
+                    <th style="text-align:center; width:100px;">Quantidade</th>
+                    <th style="text-align:left; width:145px;">Solicitante</th>
+                </tr></thead>
                 <tbody id="pdfCorpoItens"></tbody>
             </table>
-
-            <div style="margin-top: 40px; display: flex; justify-content: space-between;">
-                <div style="border-top: 1px solid #94a3b8; width: 250px; text-align: center; padding-top: 5px; font-size: 12px; color: #475569;">Assinatura / Compras</div>
-                <div style="border-top: 1px solid #94a3b8; width: 250px; text-align: center; padding-top: 5px; font-size: 12px; color: #475569;">Aprovação</div>
+            <div class="pdf-section-title">Condições e retorno do fornecedor</div>
+            <div style="border:1px solid #dbe3ee; border-radius:7px; min-height:58px; padding:10px 12px; font-size:10px; color:#475569; line-height:1.6;">
+                Solicitamos, por gentileza, o envio da cotação com valores, prazo de entrega, condições de pagamento e validade da proposta.
             </div>
+            <div style="display:flex; justify-content:space-between; gap:35px; margin-top:48px;">
+                <div style="border-top:1px solid #94a3b8; flex:1; text-align:center; padding-top:7px; font-size:10px; color:#475569;">Responsável / Setor de Compras</div>
+                <div style="border-top:1px solid #94a3b8; flex:1; text-align:center; padding-top:7px; font-size:10px; color:#475569;">Aprovação</div>
+            </div>
+            <div class="pdf-footer">Elo Scientific • Documento emitido para fins de cotação e aquisição de materiais. Favor mencionar esta solicitação ao encaminhar a proposta comercial.</div>
         </div>
     </div>
 
@@ -541,6 +621,7 @@
     const db = firebase.firestore();
 
     let dadosPedidos = [];
+    let fornecedoresCadastrados = [];
 
     document.addEventListener("DOMContentLoaded", function() {
         const statusEl = document.getElementById('statusNuvem');
@@ -572,6 +653,12 @@
             statusEl.style.color = "#991b1b";
             console.error("Erro: ", error);
         });
+
+        db.collection("fornecedores").orderBy("nome").onSnapshot((snapshot) => {
+            fornecedoresCadastrados = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            atualizarSelectFornecedores();
+            renderizarTabelaPrincipal();
+        }, (error) => console.error("Erro ao carregar fornecedores:", error));
     });
 
     function mudarAba(abaId) {
@@ -675,7 +762,7 @@
             const statusObj = calcularStatus(item.qtdSolicitada, item.qtdEntregue);
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><div contenteditable="true" onblur="atualizarCampo('${item.idDoc}', 'fornecedor', this.innerText)">${item.fornecedor || ''}</div></td>
+                <td>${criarSelectFornecedor(item)}</td>
                 <td><div contenteditable="true" onblur="atualizarCampo('${item.idDoc}', 'item', this.innerText)">${item.item || ''}</div></td>
                 <td><div contenteditable="true" onblur="atualizarCampo('${item.idDoc}', 'dataPedido', this.innerText)">${item.dataPedido || ''}</div></td>
                 <td><div contenteditable="true" onblur="atualizarCampo('${item.idDoc}', 'qtdSolicitada', this.innerText); renderizarTabelaPrincipal();">${item.qtdSolicitada || ''}</div></td>
@@ -698,12 +785,59 @@
         renderizarTabelaPrincipal();
     }
 
+    function obterListaFornecedores() {
+        const nomes = [
+            ...fornecedoresCadastrados.map(f => (f.nome || "").trim()),
+            ...dadosPedidos.map(item => (item.fornecedor || "").trim())
+        ].filter(Boolean);
+        return [...new Set(nomes)].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    }
+
+    function escapeHtml(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, c => ({
+            "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+        })[c]);
+    }
+
+    function criarSelectFornecedor(item) {
+        const atual = (item.fornecedor || "").trim();
+        const nomes = obterListaFornecedores();
+        if (atual && !nomes.includes(atual)) nomes.push(atual);
+        const opcoes = ['<option value="">-- Selecione --</option>']
+            .concat(nomes.map(nome => `<option value="${escapeHtml(nome)}" ${nome === atual ? "selected" : ""}>${escapeHtml(nome)}</option>`));
+        return `<select class="campo-fornecedor" aria-label="Fornecedor" onchange="atualizarCampo('${item.idDoc}', 'fornecedor', this.value); atualizarSelectFornecedores();">${opcoes.join("")}</select>`;
+    }
+
+    async function cadastrarFornecedor() {
+        const nome = prompt("Digite o nome do novo fornecedor:");
+        if (nome === null) return;
+        const nomeLimpo = nome.trim().replace(/\\s+/g, " ");
+        if (!nomeLimpo) { alert("Informe um nome válido."); return; }
+        const existente = obterListaFornecedores().some(f => f.toLocaleLowerCase("pt-BR") === nomeLimpo.toLocaleLowerCase("pt-BR"));
+        if (existente) {
+            alert("Esse fornecedor já está cadastrado ou já aparece nos pedidos.");
+            const select = document.getElementById("selectFornecedorEnvio");
+            if (select) select.value = obterListaFornecedores().find(f => f.toLocaleLowerCase("pt-BR") === nomeLimpo.toLocaleLowerCase("pt-BR"));
+            gerarTextoEnvio();
+            return;
+        }
+        try {
+            await db.collection("fornecedores").add({
+                nome: nomeLimpo,
+                criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            alert("Fornecedor cadastrado com sucesso e sincronizado na nuvem.");
+        } catch (erro) {
+            console.error(erro);
+            alert("Não foi possível cadastrar o fornecedor. Verifique a conexão com o Firebase.");
+        }
+    }
+
     function atualizarSelectFornecedores() {
         const select = document.getElementById('selectFornecedorEnvio');
+        if (!select) return;
         const valorAtual = select.value;
-        
-        const fornecedoresUnicos = [...new Set(dadosPedidos.map(item => item.fornecedor ? item.fornecedor.trim() : '').filter(f => f !== ''))].sort();
-        
+        const fornecedoresUnicos = obterListaFornecedores();
         select.innerHTML = '<option value="">-- Escolha um Fornecedor --</option>';
         fornecedoresUnicos.forEach(f => {
             const opt = document.createElement('option');
@@ -711,7 +845,6 @@
             opt.textContent = f;
             select.appendChild(opt);
         });
-        
         if (valorAtual) select.value = valorAtual;
         gerarTextoEnvio();
     }
@@ -756,9 +889,9 @@
             
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td style="padding: 10px; border-bottom: 1px solid #cbd5e1; font-size: 13px;">${item.item || ''}</td>
-                <td style="padding: 10px; border-bottom: 1px solid #cbd5e1; font-size: 13px; text-align: center;"><b>${item.qtdSolicitada || ''}</b></td>
-                <td style="padding: 10px; border-bottom: 1px solid #cbd5e1; font-size: 13px;">${item.solicitante || ''}</td>
+                <td>${escapeHtml(item.item || '')}</td>
+                <td style="text-align:center;"><b>${escapeHtml(item.qtdSolicitada || '')}</b></td>
+                <td>${escapeHtml(item.solicitante || '')}</td>
             `;
             pdfTbody.appendChild(tr);
         });
@@ -984,6 +1117,31 @@
         };
         leitor.readAsText(arquivo);
     }
+
+
+    // TAB percorre as células editáveis em sequência, sem sair da tabela.
+    document.addEventListener("keydown", function(event) {
+        if (event.key !== "Tab") return;
+        const atual = event.target;
+        if (!atual || !atual.closest("#corpoTabela")) return;
+        const campos = [...document.querySelectorAll("#corpoTabela [contenteditable='true'], #corpoTabela .campo-fornecedor")]
+            .filter(el => !el.disabled && el.offsetParent !== null);
+        const indice = campos.indexOf(atual);
+        if (indice < 0) return;
+        const proximoIndice = event.shiftKey ? indice - 1 : indice + 1;
+        if (proximoIndice >= 0 && proximoIndice < campos.length) {
+            event.preventDefault();
+            campos[proximoIndice].focus();
+            if (campos[proximoIndice].isContentEditable) {
+                const range = document.createRange();
+                range.selectNodeContents(campos[proximoIndice]);
+                range.collapse(false);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+        }
+    });
 </script>
 
 </body>
