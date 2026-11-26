@@ -429,8 +429,9 @@
                         <option value="">-- Escolha um Fornecedor --</option>
                     </select>
                 </div>
-                <div style="align-self: flex-end;">
+                <div style="align-self: flex-end; display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="btn-success" onclick="cadastrarFornecedor()">➕ Cadastrar Fornecedor</button>
+                    <button type="button" class="btn-danger" onclick="excluirFornecedorSelecionado()">🗑️ Excluir Fornecedor</button>
                 </div>
                 <div style="display: flex; gap: 10px; align-self: flex-end; flex-wrap: wrap;">
                     <button class="btn-success" onclick="copiarTextoEnvio()">📋 Copiar Mensagem</button>
@@ -830,6 +831,27 @@
         } catch (erro) {
             console.error(erro);
             alert("Não foi possível cadastrar o fornecedor. Verifique a conexão com o Firebase.");
+        }
+    }
+
+    async function excluirFornecedorSelecionado() {
+        const select = document.getElementById("selectFornecedorEnvio");
+        const nome = (select?.value || "").trim();
+        if (!nome) { alert("Selecione um fornecedor para excluir."); return; }
+        const cadastro = fornecedoresCadastrados.find(f => (f.nome || "").trim().toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR"));
+        if (!cadastro) {
+            alert("Esse nome não possui cadastro próprio. Ele aparece porque está vinculado a um pedido existente. Para removê-lo da lista, altere o fornecedor no pedido correspondente.");
+            return;
+        }
+        if (!confirm(`Deseja excluir o cadastro do fornecedor "${nome}"? Os pedidos já registrados não serão apagados.`)) return;
+        try {
+            await db.collection("fornecedores").doc(cadastro.id).delete();
+            alert("Cadastro do fornecedor excluído. Os pedidos existentes foram mantidos.");
+            select.value = "";
+            gerarTextoEnvio();
+        } catch (erro) {
+            console.error("Erro ao excluir fornecedor:", erro);
+            alert("Não foi possível excluir o fornecedor. Verifique a conexão e as regras do Firebase.");
         }
     }
 
